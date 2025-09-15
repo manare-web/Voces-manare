@@ -1,0 +1,817 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Voces Manare - I.E. Nuestra Señora de Manare</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Anton&display=swap" rel="stylesheet">
+    <style>
+        body { font-family: 'Inter', sans-serif; }
+        .nav-link {
+            transition: all 0.2s ease-in-out;
+        }
+        .nav-link:hover, .nav-link.active {
+            background-color: #1e40af; /* a darker blue */
+        }
+        #adminItems::-webkit-scrollbar, #current-carousel-images::-webkit-scrollbar { width: 8px; }
+        #adminItems::-webkit-scrollbar-track, #current-carousel-images::-webkit-scrollbar-track { background: #f1f1f1; }
+        #adminItems::-webkit-scrollbar-thumb, #current-carousel-images::-webkit-scrollbar-thumb { background: #888; border-radius: 4px; }
+        #adminItems::-webkit-scrollbar-thumb:hover, #current-carousel-images::-webkit-scrollbar-thumb:hover { background: #555; }
+
+        /* Carousel Styles */
+        .carousel-item {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            opacity: 0;
+            transition: opacity 1s ease-in-out;
+            background-size: cover;
+            background-position: center;
+        }
+        .carousel-item.active {
+            opacity: 1;
+        }
+        
+        /* Striking Header Font */
+        .fancy-header {
+            font-family: 'Anton', sans-serif;
+            background: linear-gradient(45deg, #fef08a, #f59e0b, #ea580c);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            text-shadow: 2px 2px 8px rgba(0, 0, 0, 0.2);
+        }
+    </style>
+</head>
+<body class="bg-gray-100 text-gray-800">
+
+    <!-- Header -->
+    <header id="page-header" class="bg-blue-800 text-white text-center py-8 shadow-md cursor-pointer">
+        <div class="container mx-auto px-4">
+            <h1 class="fancy-header text-6xl md:text-8xl font-bold uppercase tracking-wide">Voces Manare</h1>
+            <p class="text-blue-200 mt-2 text-lg">Institución Educativa Nuestra Señora de Manare</p>
+        </div>
+    </header>
+
+    <!-- Navigation -->
+    <nav class="bg-blue-700 text-white sticky top-0 z-50 shadow-lg">
+        <div class="container mx-auto px-4">
+            <div class="flex justify-between items-center">
+                <div class="hidden md:flex space-x-2">
+                     <a href="#" class="nav-link active py-4 px-3" data-section="inicio">Inicio</a>
+                     <a href="#" class="nav-link py-4 px-3" data-section="noticias">Noticias</a>
+                     <a href="#" class="nav-link py-4 px-3" data-section="podcasts">Podcasts</a>
+                     <a href="#" class="nav-link py-4 px-3" data-section="cultura">Cultura</a>
+                     <a href="#" class="nav-link py-4 px-3" data-section="entretenimiento">Entretenimiento</a>
+                     <a href="#" class="nav-link py-4 px-3" data-section="musica">Música</a>
+                     <a href="#" class="nav-link py-4 px-3" data-section="radio">Radio</a>
+                </div>
+                <button id="mobile-menu-button" class="md:hidden py-4 px-2 text-white">
+                    <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6h16M4 12h16m-7 6h7"></path></svg>
+                </button>
+            </div>
+        </div>
+        <div id="mobile-menu" class="hidden md:hidden bg-blue-700">
+            <a href="#" class="block nav-link py-3 px-4" data-section="inicio">Inicio</a>
+            <a href="#" class="block nav-link py-3 px-4" data-section="noticias">Noticias</a>
+            <a href="#" class="block nav-link py-3 px-4" data-section="podcasts">Podcasts</a>
+            <a href="#" class="block nav-link py-3 px-4" data-section="cultura">Cultura</a>
+            <a href="#" class="block nav-link py-3 px-4" data-section="entretenimiento">Entretenimiento</a>
+            <a href="#" class="block nav-link py-3 px-4" data-section="musica">Música</a>
+            <a href="#" class="block nav-link py-3 px-4" data-section="radio">Radio</a>
+        </div>
+    </nav>
+
+    <!-- Main Content -->
+    <main class="container mx-auto px-4 py-8">
+        <div id="content-area"></div>
+    </main>
+
+    <!-- Footer -->
+    <footer class="bg-gray-800 text-white text-center py-6 mt-8">
+        <div class="container mx-auto px-4 text-gray-400">
+            <p>Institución Educativa Nuestra Señora de Manare</p>
+            <p class="text-sm">Calle 10 # 11-20, Paz de Ariporo · +57 320 000 0000 · info@colegiomanare.edu.co</p>
+        </div>
+    </footer>
+    
+    <!-- Custom Modal/Notification -->
+    <div id="custom-modal" class="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50 hidden">
+        <div class="bg-white rounded-lg shadow-xl p-6 w-11/12 max-w-sm text-center">
+            <p id="modal-message" class="mb-4 text-lg"></p>
+            <div id="modal-buttons">
+                <button id="modal-ok" class="bg-blue-600 text-white px-4 py-2 rounded-lg hover:bg-blue-700">OK</button>
+                <button id="modal-cancel" class="bg-gray-300 text-gray-800 px-4 py-2 rounded-lg hover:bg-gray-400 ml-2">Cancelar</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Section Templates -->
+    <template id="inicio-template">
+        <section id="inicio">
+             <!-- Carrusel de Imágenes -->
+            <div id="image-carousel" class="relative w-full h-56 md:h-96 bg-gray-300 rounded-lg shadow-lg mb-6 overflow-hidden">
+                <!-- Las imágenes se insertarán aquí con JavaScript -->
+            </div>
+             <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
+                <div class="md:col-span-2 space-y-6">
+                    <div class="bg-white p-6 rounded-lg shadow-md">
+                        <h3 class="text-2xl font-bold text-blue-800 mb-2">Bienvenida</h3>
+                        <p id="inicio-bienvenida" class="text-gray-600"></p>
+                    </div>
+                     <div class="bg-white p-6 rounded-lg shadow-md">
+                        <h4 class="text-xl font-bold text-blue-800 mb-4">Últimas Novedades</h4>
+                        <div id="inicio-news" class="space-y-4"></div>
+                    </div>
+                </div>
+                <aside class="space-y-6">
+                     <div class="bg-white p-6 rounded-lg shadow-md">
+                        <h5 class="text-lg font-bold text-blue-800 mb-2">Misión</h5>
+                        <p id="inicio-mision" class="text-gray-600"></p>
+                    </div>
+                    <div class="bg-white p-6 rounded-lg shadow-md">
+                        <h5 class="text-lg font-bold text-blue-800 mb-2">Visión</h5>
+                        <p id="inicio-vision" class="text-gray-600"></p>
+                    </div>
+                </aside>
+            </div>
+        </section>
+    </template>
+
+    <template id="list-template">
+        <section>
+            <h2 class="text-3xl font-bold text-blue-800 mb-6 capitalize"></h2>
+            <div class="space-y-6"></div>
+        </section>
+    </template>
+    
+    <template id="musica-template">
+        <section id="musica">
+            <h2 class="text-3xl font-bold text-blue-800 mb-6">Música</h2>
+            <div class="bg-white p-6 rounded-lg shadow-md">
+                 <p class="text-gray-600 mb-4">Busca tu canción o artista favorito para escucharlo aquí. (Requiere configuración de API de Spotify en el código).</p>
+                 <div class="flex flex-col sm:flex-row space-y-2 sm:space-y-0 sm:space-x-2">
+                    <input id="spotifyQueryInput" class="w-full p-2 border border-gray-300 rounded-lg" placeholder="Busca una canción o artista..." onkeydown="if(event.key==='Enter') searchSpotifyTrack()">
+                    <button onclick="searchSpotifyTrack()" class="bg-green-500 text-white py-2 px-4 rounded-lg hover:bg-green-600 whitespace-nowrap">Buscar</button>
+                 </div>
+                 <div class="mt-4">
+                    <iframe id="spotify-iframe" style="border-radius:12px" src="https://open.spotify.com/embed/playlist/37i9dQZF1DX6sQ2n2fGTV8?utm_source=generator" width="100%" height="380" frameBorder="0" allowfullscreen="" allow="autoplay; clipboard-write; encrypted-media; fullscreen; picture-in-picture"></iframe>
+                 </div>
+            </div>
+        </section>
+    </template>
+
+    <template id="radio-template">
+         <section id="radio">
+             <h2 class="text-3xl font-bold text-blue-800 mb-6">Radio - Voces Manarenses</h2>
+             <div class="bg-white p-6 rounded-lg shadow-md">
+                <p class="mb-2 text-gray-600">Escuchando la emisora en vivo:</p>
+                <audio id="radioPlayer" controls class="w-full">
+                    <!-- El source se establece con JavaScript -->
+                </audio>
+            </div>
+        </section>
+    </template>
+
+    <template id="admin-template">
+        <section id="admin">
+             <h2 class="text-3xl font-bold text-blue-800 mb-6">Panel de Administrador</h2>
+             <div id="adminLogin">
+                 <div class="bg-white p-6 rounded-lg shadow-md max-w-md mx-auto">
+                    <input id="admUser" class="w-full p-2 border border-gray-300 rounded-lg mb-3" placeholder="Usuario">
+                    <input id="admPass" type="password" class="w-full p-2 border border-gray-300 rounded-lg mb-4" placeholder="Contraseña">
+                    <button onclick="adminLogin()" class="w-full bg-blue-600 text-white py-2 rounded-lg hover:bg-blue-700">Entrar</button>
+                    <p class="text-xs text-gray-500 mt-2 text-center">usuario: admin / 1234</p>
+                 </div>
+             </div>
+             <div id="adminPanel" class="hidden space-y-8">
+                
+                <!-- Administrador de Página de Inicio (Unificado con Pestañas) -->
+                <div class="bg-white p-6 rounded-lg shadow-md">
+                    <h5 class="text-xl font-bold text-blue-800 mb-4">Administrar Página de Inicio</h5>
+                    <!-- Pestañas -->
+                    <div class="border-b border-gray-200">
+                        <nav class="-mb-px flex space-x-6" id="admin-home-tabs">
+                            <button data-tab="contenido" class="admin-tab whitespace-nowrap py-3 px-1 border-b-2 font-medium text-sm text-blue-600 border-blue-600">
+                                Contenido Principal
+                            </button>
+                            <button data-tab="carrusel" class="admin-tab whitespace-nowrap py-3 px-1 border-b-2 font-medium text-sm text-gray-500 border-transparent hover:text-gray-700 hover:border-gray-300">
+                                Imágenes del Carrusel
+                            </button>
+                            <button data-tab="radio" class="admin-tab whitespace-nowrap py-3 px-1 border-b-2 font-medium text-sm text-gray-500 border-transparent hover:text-gray-700 hover:border-gray-300">
+                                Radio
+                            </button>
+                        </nav>
+                    </div>
+                    <!-- Contenido de las Pestañas -->
+                    <div class="mt-6">
+                        <!-- Panel de Contenido Principal -->
+                        <div id="tab-contenido" class="admin-tab-pane space-y-4">
+                             <div>
+                                <label for="admBienvenida" class="block text-sm font-medium text-gray-700 mb-1">Texto de Bienvenida</label>
+                                <textarea id="admBienvenida" rows="4" class="w-full p-2 border border-gray-300 rounded-lg"></textarea>
+                            </div>
+                            <div>
+                                <label for="admMision" class="block text-sm font-medium text-gray-700 mb-1">Texto de Misión</label>
+                                <textarea id="admMision" rows="3" class="w-full p-2 border border-gray-300 rounded-lg"></textarea>
+                            </div>
+                            <div>
+                                <label for="admVision" class="block text-sm font-medium text-gray-700 mb-1">Texto de Visión</label>
+                                <textarea id="admVision" rows="3" class="w-full p-2 border border-gray-300 rounded-lg"></textarea>
+                            </div>
+                            <button onclick="saveInicioContent()" class="w-full bg-indigo-600 text-white py-2 rounded-lg hover:bg-indigo-700">Guardar Cambios de Contenido</button>
+                        </div>
+                        <!-- Panel del Carrusel -->
+                        <div id="tab-carrusel" class="admin-tab-pane hidden">
+                            <div class="mb-4">
+                                <label class="block text-sm font-medium text-gray-700 mb-1">Añadir nueva imagen al carrusel</label>
+                                <div class="flex items-center space-x-2">
+                                    <input id="admCarouselImage" type="file" accept="image/*" class="w-full text-sm text-gray-500 file:mr-4 file:py-2 file:px-4 file:rounded-lg file:border-0 file:text-sm file:font-semibold file:bg-blue-50 file:text-blue-700 hover:file:bg-blue-100">
+                                    <button onclick="addCarouselImage()" class="bg-blue-600 text-white py-2 px-4 rounded-lg hover:bg-blue-700 whitespace-nowrap">Añadir Imagen</button>
+                                </div>
+                            </div>
+                            <div>
+                                <h6 class="text-md font-semibold text-gray-800 mb-2">Imágenes Actuales</h6>
+                                <div id="current-carousel-images" class="space-y-2 max-h-48 overflow-y-auto pr-2">
+                                    <!-- Lista de imágenes actuales se insertará aquí -->
+                                </div>
+                            </div>
+                        </div>
+                        <!-- Panel de Radio -->
+                        <div id="tab-radio" class="admin-tab-pane hidden space-y-4">
+                             <div>
+                                <label for="admRadioUrl" class="block text-sm font-medium text-gray-700 mb-1">URL del Stream de la Radio</label>
+                                <input type="url" id="admRadioUrl" class="w-full p-2 border border-gray-300 rounded-lg" placeholder="https://ejemplo.com/stream.mp3">
+                            </div>
+                            <button onclick="saveRadioStream()" class="w-full bg-indigo-600 text-white py-2 rounded-lg hover:bg-indigo-700">Guardar URL de la Radio</button>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Administrador de Publicaciones -->
+                 <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
+                     <div class="md:col-span-1 bg-white p-6 rounded-lg shadow-md h-fit">
+                         <h5 class="text-xl font-bold text-blue-800 mb-4">Agregar Publicación</h5>
+                         <select id="admCategoria" class="w-full p-2 border border-gray-300 rounded-lg mb-3"></select>
+                         <input id="admTitulo" class="w-full p-2 border border-gray-300 rounded-lg mb-3" placeholder="Título">
+                         <textarea id="admDescripcion" class="w-full p-2 border border-gray-300 rounded-lg mb-3" placeholder="Descripción"></textarea>
+                         <label class="block text-sm font-medium text-gray-700 mb-1">Imagen (opcional)</label>
+                         <input id="admImagen" type="file" accept="image/*" class="w-full text-sm text-gray-500 file:mr-4 file:py-2 file:px-4 file:rounded-full file:border-0 file:text-sm file:font-semibold file:bg-blue-50 file:text-blue-700 hover:file:bg-blue-100 mb-3">
+                         <label class="block text-sm font-medium text-gray-700 mb-1">Audio (opcional)</label>
+                         <input id="admAudio" type="file" accept="audio/*" class="w-full text-sm text-gray-500 file:mr-4 file:py-2 file:px-4 file:rounded-full file:border-0 file:text-sm file:font-semibold file:bg-blue-50 file:text-blue-700 hover:file:bg-blue-100 mb-3">
+                         <label class="block text-sm font-medium text-gray-700 mb-1">Adjuntar Archivo (opcional)</label>
+                         <input id="admArchivo" type="file" class="w-full text-sm text-gray-500 file:mr-4 file:py-2 file:px-4 file:rounded-full file:border-0 file:text-sm file:font-semibold file:bg-blue-50 file:text-blue-700 hover:file:bg-blue-100 mb-4">
+                         <div class="flex space-x-2">
+                            <button onclick="admAddItem()" class="w-full bg-green-500 text-white py-2 rounded-lg hover:bg-green-600">Guardar Publicación</button>
+                            <button onclick="adminLogout()" class="w-full bg-red-500 text-white py-2 rounded-lg hover:bg-red-600">Salir</button>
+                         </div>
+                     </div>
+                     <div class="md:col-span-2 bg-white p-6 rounded-lg shadow-md">
+                        <h5 class="text-xl font-bold text-blue-800 mb-4">Publicaciones Existentes</h5>
+                        <div id="adminItems" class="space-y-4 max-h-96 overflow-y-auto pr-2"></div>
+                     </div>
+                 </div>
+             </div>
+        </section>
+    </template>
+
+<script>
+document.addEventListener('DOMContentLoaded', () => {
+
+    const contentArea = document.getElementById('content-area');
+    const navLinks = document.querySelectorAll('.nav-link');
+    const mobileMenuButton = document.getElementById('mobile-menu-button');
+    const mobileMenu = document.getElementById('mobile-menu');
+
+    // --- Modal Logic ---
+    const modal = document.getElementById('custom-modal');
+    const modalMessage = document.getElementById('modal-message');
+    const modalOk = document.getElementById('modal-ok');
+    const modalCancel = document.getElementById('modal-cancel');
+    let modalResolve = null;
+
+    function showModal(message, isConfirm = false) {
+        modalMessage.textContent = message;
+        modalCancel.classList.toggle('hidden', !isConfirm);
+        modal.classList.remove('hidden');
+        return new Promise(resolve => {
+            modalResolve = resolve;
+        });
+    }
+
+    modalOk.onclick = () => {
+        modal.classList.add('hidden');
+        if (modalResolve) modalResolve(true);
+    };
+
+    modalCancel.onclick = () => {
+        modal.classList.add('hidden');
+        if (modalResolve) modalResolve(false);
+    };
+
+    // --- Data Management ---
+    const STORAGE_KEY = 'manare_data_v10';
+    const CATEGORIES = ['noticias', 'podcasts', 'cultura', 'entretenimiento'];
+    const DEFAULT_DATA = {
+      radioStreamUrl: 'https://stream.zeno.fm/z575h28q438uv',
+      carouselImages: [
+        'https://placehold.co/1200x400/0d3b66/f9f7f7?text=Bienvenidos+a+Manare',
+        'https://placehold.co/1200x400/1e40af/f9f7f7?text=Formación+Integral',
+        'https://placehold.co/1200x400/3b82f6/f9f7f7?text=Valores+y+Comunidad',
+        'https://placehold.co/1200x400/2563eb/f9f7f7?text=Excelencia+Académica'
+      ],
+      inicioContent: {
+        bienvenida: "<strong>Institución Educativa Nuestra Señora de Manare</strong> — comprometida con la formación humanista, académica y espiritual de sus estudiantes. Nuestra misión es formar ciudadanos críticos, solidarios y creativos.",
+        mision: "Ofrecer educación integral basada en valores cristianos, promoviendo el desarrollo de competencias académicas y humanas para enfrentar los retos del futuro.",
+        vision: "Ser reconocidos como una institución líder en la región por la excelencia académica, la formación en valores y el compromiso con la comunidad."
+      },
+      noticias:[{id:1,titulo:"Guía de estudio para exámenes",descripcion:"Se ha publicado una guía en PDF con recomendaciones y temas clave para los próximos exámenes finales. ¡Descárgala ahora!",image:'https://placehold.co/600x400/0d3b66/f9f7f7?text=Guía+PDF',audio:null,createdAt:new Date().toISOString(), archivo: null}],
+      podcasts:[{id:2,titulo:"Podcast sobre técnicas de estudio",descripcion:"En este capítulo, exploramos las mejores técnicas para mejorar tu rendimiento académico y preparar tus exámenes de forma eficaz.",image:'https://placehold.co/600x400/1e40af/f9f7f7?text=Podcast',audio:null,createdAt:new Date().toISOString(), archivo: null}],
+      cultura:[{id:3,titulo:"Gran festival cultural Manarense",descripcion:"Celebramos nuestras raíces con danzas, música y exposiciones artísticas preparadas por nuestros talentosos estudiantes.",image:'https://placehold.co/600x400/3b82f6/f9f7f7?text=Cultura',audio:null,createdAt:new Date().toISOString(), archivo: null}],
+      entretenimiento:[{id:5,titulo:"Torneo deportivo interclases",descripcion:"Comienzan las competencias de fútbol y voleibol. ¡Ven y apoya a tu equipo en esta emocionante jornada deportiva!",image:'https://placehold.co/600x400/ea580c/f9f7f7?text=Deporte',audio:null,createdAt:new Date().toISOString(), archivo: null}]
+    };
+    
+    window.loadData = () => {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (!raw) {
+            localStorage.setItem(STORAGE_KEY, JSON.stringify(DEFAULT_DATA));
+            return JSON.parse(JSON.stringify(DEFAULT_DATA));
+        }
+        try {
+            const parsed = JSON.parse(raw);
+            if (!parsed.inicioContent) parsed.inicioContent = DEFAULT_DATA.inicioContent;
+            if (!parsed.carouselImages || parsed.carouselImages.length === 0) parsed.carouselImages = DEFAULT_DATA.carouselImages;
+            if (!parsed.radioStreamUrl) parsed.radioStreamUrl = DEFAULT_DATA.radioStreamUrl;
+            if (parsed.educacion) { delete parsed.educacion; }
+            return parsed;
+        } catch (e) {
+            localStorage.setItem(STORAGE_KEY, JSON.stringify(DEFAULT_DATA));
+            return JSON.parse(JSON.stringify(DEFAULT_DATA));
+        }
+    };
+    
+    window.saveData = (data) => localStorage.setItem(STORAGE_KEY, JSON.stringify(data));
+    
+    let DATA = loadData();
+    let ADMIN = false;
+    let carouselInterval = null;
+    
+    // --- Navigation Logic ---
+    const openSection = (sectionId) => {
+        contentArea.innerHTML = '';
+        if (carouselInterval) clearInterval(carouselInterval);
+
+        const templateId = `${sectionId}-template`;
+        const template = document.getElementById(templateId) || document.getElementById('list-template');
+        
+        if (template) {
+            const clone = template.content.cloneNode(true);
+            contentArea.appendChild(clone);
+            
+            if (!document.getElementById(templateId)) { 
+                contentArea.querySelector('h2').textContent = sectionId;
+                renderList(sectionId);
+            } else if (sectionId === 'inicio') {
+                renderInicioContent();
+            } else if (sectionId === 'radio') {
+                document.getElementById('radioPlayer').src = DATA.radioStreamUrl;
+            } else if (sectionId === 'admin') {
+                renderAdmin();
+            }
+        }
+
+        navLinks.forEach(link => {
+            link.classList.toggle('active', link.dataset.section === sectionId);
+        });
+        
+        mobileMenu.classList.add('hidden');
+    };
+
+    mobileMenuButton.addEventListener('click', () => {
+        mobileMenu.classList.toggle('hidden');
+    });
+
+    navLinks.forEach(link => {
+        link.addEventListener('click', (e) => {
+            e.preventDefault();
+            openSection(link.dataset.section);
+        });
+    });
+
+    // --- Rendering Logic ---
+    const createCardHTML = (item, category) => {
+        return `
+            <div class="bg-white rounded-lg shadow-md overflow-hidden transform hover:scale-105 transition-transform duration-300">
+                <div class="md:flex">
+                    <div class="md:w-1/3">
+                        <img class="h-48 w-full object-cover md:h-full" src="${item.image}" alt="${item.titulo}">
+                    </div>
+                    <div class="p-6 md:w-2/3 flex flex-col justify-between">
+                        <div>
+                            <h5 class="text-xl font-bold text-blue-800 mb-2">${item.titulo}</h5>
+                            <p class="text-sm text-gray-500 mb-3">${new Date(item.createdAt).toLocaleString()}</p>
+                            <p class="text-gray-700 mb-4">${item.descripcion}</p>
+                        </div>
+                        <div class="mt-4">
+                            ${item.audio ? `<audio controls src="${item.audio}" class="w-full mb-4"></audio>` : ''}
+                            ${item.archivo ? `<button onclick="openFile('${category}', ${item.id})" class="inline-block bg-blue-600 text-white px-5 py-2 rounded-lg text-sm font-semibold hover:bg-blue-700 transition-colors">Leer Archivo</button>` : ''}
+                        </div>
+                    </div>
+                </div>
+            </div>
+        `;
+    };
+
+    const renderList = (category) => {
+        const container = contentArea.querySelector('.space-y-6');
+        container.innerHTML = '';
+        const items = DATA[category] || [];
+        items.sort((a,b) => new Date(b.createdAt) - new Date(a.createdAt));
+        
+        if(items.length > 0) {
+            items.forEach(item => {
+                const card = document.createElement('div');
+                card.innerHTML = createCardHTML(item, category);
+                container.appendChild(card);
+            });
+        } else {
+            container.innerHTML = `<p class="text-gray-500 text-center">No hay publicaciones en esta sección todavía.</p>`;
+        }
+    };
+    
+    const renderInicioContent = () => {
+        document.getElementById('inicio-bienvenida').innerHTML = DATA.inicioContent.bienvenida;
+        document.getElementById('inicio-mision').innerHTML = DATA.inicioContent.mision;
+        document.getElementById('inicio-vision').innerHTML = DATA.inicioContent.vision;
+        setupCarousel();
+        renderInicioNews();
+    };
+
+    const setupCarousel = () => {
+        const carouselContainer = document.getElementById('image-carousel');
+        if (!carouselContainer) return;
+        
+        carouselContainer.innerHTML = `
+            <button id="carousel-prev" class="absolute top-1/2 left-4 -translate-y-1/2 bg-black bg-opacity-50 text-white p-2 rounded-full hover:bg-opacity-75 transition z-10">
+                <svg xmlns="http://www.w3.org/2000/svg" class="h-6 w-6" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 19l-7-7 7-7" /></svg>
+            </button>
+            <button id="carousel-next" class="absolute top-1/2 right-4 -translate-y-1/2 bg-black bg-opacity-50 text-white p-2 rounded-full hover:bg-opacity-75 transition z-10">
+                <svg xmlns="http://www.w3.org/2000/svg" class="h-6 w-6" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7" /></svg>
+            </button>
+        `;
+
+        let currentIndex = 0;
+        const images = DATA.carouselImages;
+        if (!images || images.length === 0) {
+            const placeholder = document.createElement('div');
+            placeholder.className = 'carousel-item active';
+            placeholder.style.backgroundImage = `url('https://placehold.co/1200x400/cccccc/ffffff?text=No+hay+imágenes')`;
+            carouselContainer.prepend(placeholder);
+            return;
+        };
+
+        images.forEach((src, index) => {
+            const item = document.createElement('div');
+            item.className = 'carousel-item';
+            if(index === 0) item.classList.add('active');
+            item.style.backgroundImage = `url(${src})`;
+            carouselContainer.prepend(item);
+        });
+
+        const items = carouselContainer.querySelectorAll('.carousel-item');
+
+        const showImage = (index) => {
+            items.forEach((item, i) => {
+                item.classList.toggle('active', i === index);
+            });
+        };
+
+        const nextImage = () => {
+            currentIndex = (currentIndex + 1) % items.length;
+            showImage(currentIndex);
+        };
+        
+        const prevImage = () => {
+            currentIndex = (currentIndex - 1 + items.length) % items.length;
+            showImage(currentIndex);
+        };
+
+        document.getElementById('carousel-next').addEventListener('click', () => { nextImage(); resetInterval(); });
+        document.getElementById('carousel-prev').addEventListener('click', () => { prevImage(); resetInterval(); });
+
+        const resetInterval = () => {
+            if (carouselInterval) clearInterval(carouselInterval);
+            carouselInterval = setInterval(nextImage, 5000);
+        };
+        resetInterval();
+    };
+    
+    const renderInicioNews = () => {
+        const container = document.getElementById('inicio-news');
+        if (!container) return;
+        container.innerHTML = '';
+        const news = (DATA.noticias || []).slice(0, 3);
+        news.sort((a, b) => new Date(b.createdAt) - new Date(a.createdAt));
+        if (news.length > 0) {
+            news.forEach(item => {
+                const div = document.createElement('div');
+                div.className = 'border-b pb-4 last:border-b-0';
+                div.innerHTML = `<h6 class="font-semibold text-blue-700">${item.titulo}</h6><p class="text-xs text-gray-500 mb-1">${new Date(item.createdAt).toLocaleDateString()}</p><p class="text-sm text-gray-600">${item.descripcion}</p>`;
+                container.appendChild(div);
+            });
+        } else {
+            container.innerHTML = `<p class="text-sm text-gray-500">No hay noticias recientes.</p>`;
+        }
+    };
+    
+    // --- Admin Logic ---
+    window.renderAdmin = () => {
+        const loginView = document.getElementById('adminLogin');
+        const panelView = document.getElementById('adminPanel');
+        if (!loginView || !panelView) return;
+
+        if (ADMIN) {
+            loginView.classList.add('hidden');
+            panelView.classList.remove('hidden');
+
+            document.getElementById('admBienvenida').value = DATA.inicioContent.bienvenida;
+            document.getElementById('admMision').value = DATA.inicioContent.mision;
+            document.getElementById('admVision').value = DATA.inicioContent.vision;
+            document.getElementById('admRadioUrl').value = DATA.radioStreamUrl;
+
+            const carouselContainer = document.getElementById('current-carousel-images');
+            carouselContainer.innerHTML = '';
+            DATA.carouselImages.forEach((src, index) => {
+                const div = document.createElement('div');
+                div.className = 'flex items-center justify-between bg-gray-50 p-2 rounded-lg';
+                div.innerHTML = `<img src="${src}" class="w-16 h-10 object-cover rounded-md mr-4"><span class="text-sm text-gray-600 truncate mr-4">Imagen ${index + 1}</span><button onclick="deleteCarouselImage(${index})" class="bg-red-100 text-red-700 px-3 py-1 rounded-full text-xs hover:bg-red-200">Eliminar</button>`;
+                carouselContainer.appendChild(div);
+            });
+
+            const itemsContainer = document.getElementById('adminItems');
+            const categorySelect = document.getElementById('admCategoria');
+            itemsContainer.innerHTML = '';
+            categorySelect.innerHTML = '';
+
+            CATEGORIES.forEach(cat => {
+                 const option = document.createElement('option');
+                 option.value = cat;
+                 option.textContent = cat.charAt(0).toUpperCase() + cat.slice(1);
+                 categorySelect.appendChild(option);
+
+                const items = DATA[cat] || [];
+                if (items.length > 0) {
+                    const title = document.createElement('h6');
+                    title.className = 'text-lg font-semibold text-blue-700 mt-4 first:mt-0';
+                    title.textContent = cat.charAt(0).toUpperCase() + cat.slice(1);
+                    itemsContainer.appendChild(title);
+                    items.forEach(item => {
+                        const card = document.createElement('div');
+                        card.className = 'border p-3 rounded-lg flex justify-between items-center';
+                        card.innerHTML = `<div><p class="font-semibold">${item.titulo}</p><p class="text-xs text-gray-500">${new Date(item.createdAt).toLocaleString()}</p></div><button class="bg-red-100 text-red-700 px-3 py-1 rounded-full text-sm hover:bg-red-200" onclick="delItem('${cat}',${item.id})">Eliminar</button>`;
+                        itemsContainer.appendChild(card);
+                    });
+                }
+            });
+        } else {
+            loginView.classList.remove('hidden');
+            panelView.classList.add('hidden');
+        }
+    };
+
+    window.adminLogin = () => {
+        const user = document.getElementById('admUser').value.trim();
+        const pass = document.getElementById('admPass').value.trim();
+        if (user === 'admin' && pass === '1234') { ADMIN = true; renderAdmin(); showModal('Bienvenido administrador'); } 
+        else { showModal('Credenciales incorrectas'); }
+    };
+
+    window.adminLogout = async () => { if (await showModal('¿Seguro que quieres cerrar sesión?', true)) { ADMIN = false; renderAdmin(); } };
+    
+    window.saveInicioContent = () => {
+        if (!ADMIN) return showModal('Debes iniciar sesión como administrador.');
+        DATA.inicioContent.bienvenida = document.getElementById('admBienvenida').value;
+        DATA.inicioContent.mision = document.getElementById('admMision').value;
+        DATA.inicioContent.vision = document.getElementById('admVision').value;
+        saveData(DATA);
+        showModal('Contenido de la página de inicio actualizado.');
+    };
+    
+    window.saveRadioStream = () => {
+        if (!ADMIN) return showModal('Debes iniciar sesión como administrador.');
+        DATA.radioStreamUrl = document.getElementById('admRadioUrl').value.trim();
+        saveData(DATA);
+        showModal('URL de la radio actualizada.');
+    };
+
+    window.delItem = async (cat, id) => {
+        if (await showModal('¿Estás seguro de que quieres eliminar esta publicación?', true)) {
+            DATA[cat] = DATA[cat].filter(i => i.id !== id);
+            saveData(DATA);
+            renderAdmin();
+            if (cat === 'noticias') renderInicioNews();
+            showModal('Publicación eliminada.');
+        }
+    };
+    
+    const fileToDataURL = (file) => new Promise((resolve, reject) => {
+        const reader = new FileReader();
+        reader.onload = () => resolve(reader.result);
+        reader.onerror = error => reject(error);
+        reader.readAsDataURL(file);
+    });
+    
+    window.admAddItem = async () => {
+        if (!ADMIN) return showModal('Debes iniciar sesión como administrador.');
+        const cat = document.getElementById('admCategoria').value;
+        const title = document.getElementById('admTitulo').value.trim();
+        const desc = document.getElementById('admDescripcion').value.trim();
+        if (!title || !desc) return showModal('Por favor, completa el título y la descripción.');
+        const imgFile = document.getElementById('admImagen').files[0];
+        const audioFile = document.getElementById('admAudio').files[0];
+        const docFile = document.getElementById('admArchivo').files[0];
+        let image = imgFile ? await fileToDataURL(imgFile) : null;
+        let audio = audioFile ? await fileToDataURL(audioFile) : null;
+        let archivo = docFile ? { name: docFile.name, data: await fileToDataURL(docFile) } : null;
+        const item = { id: Date.now(), titulo: title, descripcion: desc, image: image || 'https://placehold.co/600x400/003366/FFFFFF?text=Manare', audio: audio, archivo: archivo, createdAt: new Date().toISOString() };
+        DATA[cat] = DATA[cat] || [];
+        DATA[cat].unshift(item);
+        saveData(DATA);
+        ['admTitulo', 'admDescripcion', 'admImagen', 'admAudio', 'admArchivo'].forEach(id => document.getElementById(id).value = '');
+        renderAdmin();
+        if (cat === 'noticias') renderInicioNews();
+        showModal('Publicación agregada con éxito.');
+    };
+
+    window.addCarouselImage = async () => {
+        const fileInput = document.getElementById('admCarouselImage');
+        const file = fileInput.files[0];
+        if (!file) return showModal('Por favor, selecciona una imagen primero.');
+        DATA.carouselImages.push(await fileToDataURL(file));
+        saveData(DATA);
+        fileInput.value = '';
+        renderAdmin();
+        showModal('Imagen añadida al carrusel.');
+    };
+
+    window.deleteCarouselImage = async (index) => {
+        if (await showModal('¿Seguro que quieres eliminar esta imagen del carrusel?', true)) {
+            DATA.carouselImages.splice(index, 1);
+            saveData(DATA);
+            renderAdmin();
+            showModal('Imagen eliminada del carrusel.');
+        }
+    };
+
+    // --- File Handling ---
+    const dataURLtoBlob = (dataurl) => {
+        const arr = dataurl.split(','), mimeMatch = arr[0].match(/:(.*?);/);
+        if (!mimeMatch) return null;
+        const mime = mimeMatch[1], bstr = atob(arr[1]);
+        let n = bstr.length;
+        const u8arr = new Uint8Array(n);
+        while (n--) { u8arr[n] = bstr.charCodeAt(n); }
+        return new Blob([u8arr], { type: mime });
+    }
+
+    window.openFile = (category, id) => {
+        const item = DATA[category].find(i => i.id === id);
+        if (item && item.archivo) {
+            const blob = dataURLtoBlob(item.archivo.data);
+            if (blob) {
+                const url = URL.createObjectURL(blob);
+                window.open(url, '_blank');
+                setTimeout(() => URL.revokeObjectURL(url), 100);
+            } else { showModal('Error: No se pudo abrir el archivo.'); }
+        }
+    };
+
+    // --- Spotify API Logic ---
+    // IMPORTANTE: Debes reemplazar estos valores con tus propias credenciales de la API de Spotify.
+    // Obtenlas en https://developer.spotify.com/dashboard
+    const SPOTIFY_CLIENT_ID = '9e4739e08dab4670ae674e4ad7533bfb';
+    const SPOTIFY_CLIENT_SECRET = '8191c8f6b258426a98390deab98a65e5';
+    let spotifyTokenData = null; // To store token and expiration time
+
+    async function getSpotifyToken() {
+        if (spotifyTokenData && spotifyTokenData.expires_at > Date.now()) {
+            return spotifyTokenData.access_token;
+        }
+
+        if (SPOTIFY_CLIENT_ID === 'YOUR_CLIENT_ID_HERE') {
+            showModal('La búsqueda de Spotify está deshabilitada. Se necesitan credenciales de API en el código.');
+            return null;
+        }
+
+        try {
+            const response = await fetch('https://accounts.spotify.com/api/token', {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/x-www-form-urlencoded',
+                    'Authorization': 'Basic ' + btoa(SPOTIFY_CLIENT_ID + ':' + SPOTIFY_CLIENT_SECRET)
+                },
+                body: 'grant_type=client_credentials'
+            });
+
+            if (!response.ok) {
+                throw new Error('Failed to fetch Spotify token');
+            }
+
+            const data = await response.json();
+            spotifyTokenData = {
+                access_token: data.access_token,
+                expires_at: Date.now() + (data.expires_in * 1000)
+            };
+            return spotifyTokenData.access_token;
+        } catch (error) {
+            console.error('Error getting Spotify token:', error);
+            showModal('No se pudo conectar con Spotify. Revisa las credenciales de la API.');
+            return null;
+        }
+    }
+
+    window.searchSpotifyTrack = async () => {
+        const queryInput = document.getElementById('spotifyQueryInput');
+        if (!queryInput) return;
+
+        const query = queryInput.value.trim();
+        if (!query) {
+            return showModal('Por favor, escribe algo para buscar.');
+        }
+
+        const token = await getSpotifyToken();
+        if (!token) return;
+
+        try {
+            const response = await fetch(`https://api.spotify.com/v1/search?q=${encodeURIComponent(query)}&type=track&limit=1`, {
+                headers: {
+                    'Authorization': `Bearer ${token}`
+                }
+            });
+
+            if (!response.ok) {
+                throw new Error('Spotify API search failed');
+            }
+
+            const data = await response.json();
+
+            if (data.tracks && data.tracks.items.length > 0) {
+                const track = data.tracks.items[0];
+                const trackId = track.id;
+                const iframe = document.getElementById('spotify-iframe');
+                iframe.src = `https://open.spotify.com/embed/track/${trackId}`;
+                queryInput.value = '';
+            } else {
+                showModal(`No se encontraron resultados para "${query}".`);
+            }
+        } catch (error) {
+            console.error('Spotify search error:', error);
+            showModal('Ocurrió un error al buscar en Spotify.');
+        }
+    };
+
+
+    // --- Admin Panel Access ---
+    let headerClicks = 0, clickTimer = null;
+    document.getElementById('page-header').addEventListener('click', () => {
+        headerClicks++;
+        if (clickTimer) clearTimeout(clickTimer);
+        clickTimer = setTimeout(() => { headerClicks = 0; }, 2000);
+        if (headerClicks >= 5) {
+            headerClicks = 0;
+            clearTimeout(clickTimer);
+            openSection('admin');
+            showModal('Panel de administrador activado.');
+        }
+    });
+
+    // --- Initial Load ---
+    openSection('inicio');
+    
+    // --- Event delegation for Admin Tabs ---
+    document.body.addEventListener('click', e => {
+        if (e.target.matches('.admin-tab')) {
+            const tabId = e.target.dataset.tab;
+            const panel = e.target.closest('.bg-white'); 
+            if (!panel) return;
+            panel.querySelectorAll('.admin-tab').forEach(tab => {
+                const isSelected = tab.dataset.tab === tabId;
+                tab.classList.toggle('text-blue-600', isSelected);
+                tab.classList.toggle('border-blue-600', isSelected);
+                tab.classList.toggle('text-gray-500', !isSelected);
+                tab.classList.toggle('border-transparent', !isSelected);
+            });
+            panel.querySelectorAll('.admin-tab-pane').forEach(pane => {
+                pane.classList.toggle('hidden', pane.id !== `tab-${tabId}`);
+            });
+        }
+    });
+
+});
+</script>
+</body>
+</html>
